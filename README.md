@@ -2,6 +2,10 @@
 
 **A browser-based Power BI report design and standards toolkit for analytics teams building consistent, governed reporting experiences.**
 
+[**Live app → thejacobbennett.github.io/reporting-studio/**](https://thejacobbennett.github.io/reporting-studio/) · No sign-in required
+
+![Reporting Studio template editor with example commercial analytics report, design properties, sample charts and reusable layouts](docs/screenshots/reporting-studio-designer.jpg)
+
 Design a reusable report shell, export it as a Power BI project, and evaluate existing reports against a common reporting standard—all without a backend or uploading report files.
 
 ## Why it exists
@@ -17,6 +21,14 @@ Enterprise BI teams need a repeatable way to turn design standards into working 
 | **Reusable design assets** | Export backgrounds (PNG/SVG), Power BI theme JSON, visual positions (CSV), and layout JSON. |
 | **Reporting standards checks** | Evaluate `.pbix` and `.pbip` files against 14 rules covering theme, layout, cards, navigation, naming, and accessibility. |
 | **Scorecards** | Review overall and category-level scores, individual findings, and recent check history; export results as Markdown. |
+
+## App preview
+
+![Report template gallery and standards checker launch page](docs/screenshots/reporting-studio-home.jpg)
+
+*Report template gallery and standards checker launch page.*
+
+*Screenshots captured from the live public app on December 21, 2026, using illustrative demo data.*
 
 ## How it's built
 
@@ -107,6 +119,8 @@ pnpm build      # static site in dist/
 ```
 
 ## Deploying
+
+The public demo is published automatically from `main` by [the GitHub Pages workflow](.github/workflows/deploy-pages.yml), which installs dependencies, runs tests and builds the static app before deployment.
 
 `pnpm build` writes a static site to `dist/` with relative asset paths, so it can be hosted anywhere:
 
