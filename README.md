@@ -1,13 +1,35 @@
 # BDA Reporting Studio
 
-A browser-only toolkit for building consistent Power BI reports. It has two tools:
+**A browser-based Power BI report design and standards toolkit for analytics teams building consistent, governed reporting experiences.**
 
-- **Templates**: design the shell of a report on a standard frame, then export it to Power BI.
-- **Standards check**: score an existing report (`.pbix` or `.pbip`) against the reporting standard.
+Design a reusable report shell, export it as a Power BI project, and evaluate existing reports against a common reporting standard—all without a backend or uploading report files.
 
-There is no backend and no sign-in. Layouts, themes and check history live in the browser's local storage. Reports you check are read in the browser and never uploaded.
+## Why it exists
 
-## Features
+Enterprise BI teams need a repeatable way to turn design standards into working reports. Reporting Studio bridges the gap between a visual design guide and a developer-ready Power BI project, while its standards checker makes report quality measurable.
+
+## What it does
+
+| Capability | What you can do |
+| --- | --- |
+| **Report design studio** | Build multi-page report shells with a drag-and-drop canvas, 12 navigation frames, 21 layouts, customizable themes, and responsive design panels. |
+| **Power BI project export** | Generate an editable `.pbip` project in PBIR format, complete with navigation, slicers, filter bookmarks, placeholder visuals, and a starter semantic model. |
+| **Reusable design assets** | Export backgrounds (PNG/SVG), Power BI theme JSON, visual positions (CSV), and layout JSON. |
+| **Reporting standards checks** | Evaluate `.pbix` and `.pbip` files against 14 rules covering theme, layout, cards, navigation, naming, and accessibility. |
+| **Scorecards** | Review overall and category-level scores, individual findings, and recent check history; export results as Markdown. |
+
+## How it's built
+
+- **React, TypeScript, and Vite:** browser-only application with hash routing.
+- **Report layout engine:** deterministic geometry, grid-based placement, editable design configuration, and SVG rendering.
+- **Power BI integration:** PBIR project generation, theme serialization, and legacy/PBIR report metadata parsing.
+- **Client-side file processing:** JSZip handles project archives; checked reports never leave the browser.
+- **Local persistence:** layouts, themes, and recent check history stay in local storage.
+- **Testing:** Vitest unit tests for the application's core logic.
+
+No sign-in, server, or database is required.
+
+## Detailed capabilities
 
 ### Templates
 
@@ -116,3 +138,4 @@ src/
 ## License
 
 No license has been chosen yet. Add one before you publish or accept contributions.
+
