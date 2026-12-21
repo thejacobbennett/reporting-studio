@@ -1,0 +1,118 @@
+# BDA Reporting Studio
+
+A browser-only toolkit for building consistent Power BI reports. It has two tools:
+
+- **Templates**: design the shell of a report on a standard frame, then export it to Power BI.
+- **Standards check**: score an existing report (`.pbix` or `.pbip`) against the reporting standard.
+
+There is no backend and no sign-in. Layouts, themes and check history live in the browser's local storage. Reports you check are read in the browser and never uploaded.
+
+## Features
+
+### Templates
+
+The studio has a toolbar, a Design panel on the left, the canvas in the middle and an inspector on the right. Both side panels can be resized.
+
+- **Toolbar:**
+  - Page tabs. You can add up to 8 pages, and reorder or delete them.
+  - Undo and redo.
+  - A light / dark preview, and a switch that adds a light / dark button to the report.
+  - Toggles for the grid, the filter pane and a pane preview.
+  - Save and open the layout as JSON, reset, and export.
+- **Navigation frames (12):**
+  - Sidebar, Slim, Floating, Slim float, Icon rail, Top + rail and Top tabs.
+  - None, Notch, Folder tabs, Filter panel and Capsule.
+  - Each frame places the page navigation, option groups and Clear All Slicers button where it describes. The navigation heading and panel width can be changed, and the panel can also be dragged wider on the canvas.
+- **Header:**
+  - Logo: the built-in mark or an upload, at 75 to 150%.
+  - Page title and subtitle.
+  - Up to four header slicers. Their width can be dragged on the canvas.
+  - A hidden filter pane: a funnel button opens 1 to 12 filter slicers in 1 to 6 columns. Slicer labels can be edited.
+- **Option groups:**
+  - Unit of measure, comparison, currency or your own, each with a default selection.
+  - They export as button slicers.
+- **Standard templates:**
+  - 21 templates, with KPI cards (standard or simple), charts (column, bar, line, combo, donut, waterfall), tables, matrices, slicers, maps and text.
+  - Draw zones by dragging on the canvas, then move and resize them with handles or the arrow keys.
+  - Apply one page's template to every page.
+- **Style:**
+  - Light and dark palettes with 21 editable colours plus the data colours.
+  - An uploaded base theme.
+  - Text sizes in points.
+  - Card corner radius, shadow, and baked card shells.
+  - A filter-context callout.
+  - A 12 or 24 column grid with 8, 12 or 16 rows and a set gap.
+- **Export:**
+  - **.pbip project** (PBIR format). It contains:
+    - a background image per page, with the panels, frame lines and logo baked in;
+    - the theme, title and subtitle;
+    - working page-navigation buttons;
+    - option groups as button slicers, and header slicers;
+    - a Clear All Slicers button;
+    - the hidden filter pane with open and close bookmarks;
+    - the filter-context text box;
+    - an empty, titled visual of the right type in every zone;
+    - a small placeholder semantic model, so it opens straight away.
+  - **Background images:** PNG at 1× or 2× for this page or every page, or SVG. Also a mockup PNG with sample content.
+  - **Theme JSON**, optionally built on an uploaded base theme and merged with a theme add-on.
+  - **Positions table** for this page, or a CSV for all pages.
+
+### Standards check
+
+- **What it reads:**
+  - A **`.pbix`** file. Older files store the report in `Report/Layout` (UTF-16 JSON), and newer ones use PBIR (`Report/definition/...`). Themes come from `Report/StaticResources`. The data model is not opened, and no check needs it.
+  - A **`.pbip` project** from a `.zip` or from a folder, in PBIR or the older single `report.json` layout.
+- **14 checks in five categories:**
+  - **Theme:** a custom theme is applied, the standard data colours are used, and pages have a background.
+  - **Layout:** 16:9 page size, a title in the header, visuals stay on the page, and content does not overlap.
+  - **Cards:** rounded corners and drop shadows.
+  - **Navigation:** page navigation, and a clear-filters button on pages with slicers.
+  - **Naming & accessibility:** page names, visual titles and alt text.
+- **Results:**
+  - A score out of 100 per category and overall, with findings per page and visual.
+  - An option to check colours against your Templates palette instead of the house standard.
+  - The scorecard as Markdown, and a history of the last 20 checks in the browser.
+
+## Getting started
+
+Requires Node 20+ and [pnpm](https://pnpm.io).
+
+```sh
+pnpm install
+pnpm dev        # http://localhost:5173
+pnpm test       # unit tests (vitest)
+pnpm build      # static site in dist/
+```
+
+## Deploying
+
+`pnpm build` writes a static site to `dist/` with relative asset paths, so it can be hosted anywhere:
+
+- **GitHub Pages:** publish `dist/` with a Pages workflow, or push it to a `gh-pages` branch.
+- **Vercel or Netlify:** set the build command to `pnpm build` and the output directory to `dist`.
+
+Routing is hash-based (`#/templates`), so no server rewrites are needed.
+
+## Opening an exported project
+
+1. Unzip the download to a short path. Do not open the project from inside the zip.
+2. Open `<Report>.pbip` in Power BI Desktop. PBIR must be enabled under Options > Preview features.
+3. Point the report at your semantic model. Use Change source, or edit `definition.pbir` (`datasetReference`).
+4. Drop fields into the empty visuals and header slicers.
+
+## Project layout
+
+```
+src/
+  model.ts            layout config, frames, presets, palettes, text sizes
+  layout.ts           frame geometry: logo, header, navigation, option groups, filter pane, grid
+  render/             page mockup and background SVG, shell icons
+  export/             theme, positions, .pbip writer, zip/PNG/download helpers
+  standards/          .pbix / .pbip loader, checks, local history
+  pages/              Home, Templates (studio), Standards check, About
+  ui/                 Design sidebar, inspector, canvas, export dialog, controls
+```
+
+## License
+
+No license has been chosen yet. Add one before you publish or accept contributions.
