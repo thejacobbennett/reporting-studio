@@ -5,6 +5,7 @@ import { fileName } from '../model';
 import { loadConfig } from '../store';
 import { CATEGORIES, CHECK_COUNT, DEFAULT_STANDARD, runChecks, scorecardMarkdown, type Scorecard, type Status } from '../standards/checks';
 import { checkHistory, makeHistoryEntry, type CheckHistoryEntry } from '../standards/history';
+import { REVIEW_CONTROLS, REVIEW_LABELS, makeReview, effectiveStatus, reviewMarkdown, type ReviewStatus } from '../standards/analyticalReview';
 import { loadReportFromFiles, type LoadedReport } from '../standards/load';
 
 const LABEL: Record<Status, string> = { pass: 'Pass', warn: 'Warn', fail: 'Fail', na: 'N/A' };
@@ -16,6 +17,7 @@ export function Standards() {
   const [busy, setBusy] = useState(false);
   const [useStudio, setUseStudio] = useState(false);
   const [history, setHistory] = useState<CheckHistoryEntry[]>(checkHistory.list);
+  const [review, setReview] = useState(makeReview);
   const [open, setOpen] = useState<string | null>(null);
   const zipInput = useRef<HTMLInputElement>(null);
   const dirInput = useRef<HTMLInputElement>(null);
@@ -30,6 +32,7 @@ export function Standards() {
       const std = useStudio ? { data: studio.palette.data, page: studio.palette.page, width: studio.width, height: studio.height } : DEFAULT_STANDARD;
       const card = runChecks(report, std);
       setResult({ report, card });
+      setReview(makeReview());
       setHistory(checkHistory.add(makeHistoryEntry(report, card)));
     } catch (e) {
       setResult(null);
@@ -44,7 +47,7 @@ export function Standards() {
       <h1>Standards check</h1>
       <p className="lead">
         Score a Power BI report against the reporting standard in {CHECK_COUNT} checks across theme, layout, cards, navigation, and naming and accessibility. The report is read
-        in your browser and is never uploaded.
+        in your browser and is never uploaded. These automated checks assess report metadata, not data accuracy, DAX, security, or business correctness.
       </p>
 
       <div
@@ -88,7 +91,7 @@ export function Standards() {
               <p className="muted">
                 {result.report.pages.length} pages · {result.report.container === 'pbix' ? '.pbix' : '.pbip'} · {result.report.format === 'pbir' ? 'PBIR' : 'legacy layout'} · theme: {result.report.themeName ?? 'none'}
               </p>
-              <button onClick={() => download(`${fileName(result.report.name)} standards.md`, scorecardMarkdown(result.report, result.card), 'text/markdown')}>
+              <button onClick={() => download(`${fileName(result.report.name)} standards.md`, scorecardMarkdown(result.report, result.card) + '\n' + reviewMarkdown(review), 'text/markdown')}>
                 Download report (.md)
               </button>
             </div>
@@ -128,6 +131,25 @@ export function Standards() {
                 ))}
             </div>
           ))}
+          <div className="card">
+            <h3>Manual analytical review</h3>
+            <p className="muted">Document the supporting evidence before trusting the report. Reviewer-entered statuses do not change the automated score and are not independently verified. Notes are kept in memory until a new report is checked; download the Markdown report to retain them.</p>
+            <p><a href="https://github.com/thejacobbennett/enterprise-analytics-playbook/blob/main/reference-implementations/finance-model/defensibility-case.md" target="_blank" rel="noreferrer">Worked finance example and reproduction steps</a></p>
+            {REVIEW_CONTROLS.map(control => {
+              const entry = review[control.id];
+              return (
+                <div key={control.id} className="check-row" style={{ display: 'grid', gap: 8, padding: '12px 0' }}>
+                  <label htmlFor={`review-${control.id}`}><b>{control.title}</b></label>
+                  <p className="muted">{control.prompt}</p>
+                  <select id={`review-${control.id}`} value={entry.status} onChange={e => setReview(previous => ({ ...previous, [control.id]: { ...previous[control.id], status: e.target.value as ReviewStatus } }))}>
+                    {(Object.entries(REVIEW_LABELS)).map(([status, label]) => <option key={status} value={status}>{label}</option>)}
+                  </select>
+                  <textarea aria-label={`${control.title} evidence`} rows={2} placeholder="Evidence, link, test result, or reason" value={entry.evidence} onChange={e => setReview(previous => ({ ...previous, [control.id]: { ...previous[control.id], evidence: e.target.value } }))} style={{ width: '100%', resize: 'vertical' }} />
+                  {effectiveStatus(entry) !== entry.status && <p className="muted">Evidence or rationale required; exports as Not reviewed until supplied.</p>}
+                </div>
+              );
+            })}
+          </div>
         </section>
       )}
 

@@ -22,6 +22,18 @@ Enterprise BI teams need a repeatable way to turn design standards into working 
 | **Reporting standards checks** | Evaluate `.pbix` and `.pbip` files against 14 rules covering theme, layout, cards, navigation, naming, and accessibility. |
 | **Scorecards** | Review overall and category-level scores, individual findings, and recent check history; export results as Markdown. |
 
+## Analytical review and quality boundaries
+
+The **14 automated checks** assess presentation and report metadata—not financial accuracy, model relationships, DAX, security, or decision fitness. After checking a report, the separate **Manual analytical review** captures six evidence areas:
+
+- Business question and decision; source and refresh.
+- Scope, visible filters and exclusions; metric definitions, units and assumptions.
+- Independent reconciliation and reproducibility; sensitivity and limitations.
+
+A reviewer can mark a control verified, identify a gap, or mark it not applicable; verified/not-applicable entries require evidence or rationale. The Markdown download includes the review separately from the automated score. Notes are session-only until exported; nothing is uploaded. Review statuses are user-supplied, not machine-certified.
+
+Read the [Enterprise Analytics Playbook](https://github.com/thejacobbennett/enterprise-analytics-playbook), reproduce the [worked finance example](https://github.com/thejacobbennett/enterprise-analytics-playbook/blob/main/reference-implementations/finance-model/defensibility-case.md), and use [Data Enablement Portal](https://github.com/thejacobbennett/data-enablement-portal) for model metadata or [Finance Insights](https://github.com/thejacobbennett/finance-insights-reporting) for a reporting example.
+
 ## App preview
 
 ![Report template gallery and standards checker launch page](docs/screenshots/reporting-studio-home.jpg)
