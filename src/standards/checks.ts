@@ -293,7 +293,7 @@ export function runChecks(report: LoadedReport, std: Standard = DEFAULT_STANDARD
 const ICON: Record<Status, string> = { pass: 'PASS', warn: 'WARN', fail: 'FAIL', na: 'N/A' };
 
 export function scorecardMarkdown(report: LoadedReport, card: Scorecard): string {
-  const lines = [`# Standards check: ${report.name}`, '', `**Score: ${card.score}/100** · ${report.pages.length} pages · ${report.format.toUpperCase()} format`, ''];
+  const lines = [`# Standards check: ${report.name}`, '', `**Score: ${card.score}/100** · ${report.pages.length} pages · ${report.format.toUpperCase()} format`, '', 'Automated report metadata checks only; this score does not validate data, DAX, RLS or business correctness.', ''];
   for (const cat of CATEGORIES) {
     lines.push(`## ${cat} (${card.byCategory[cat].score}/100)`, '');
     for (const r of card.results.filter((x) => x.category === cat)) {
